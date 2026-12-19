@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const ventas = require("./datos");
+const catalogo = require("./catalogo");
 const { generarVentasNo } = require("./generador");
 const {
   totalVendido,
@@ -17,6 +18,19 @@ const {
   totalPorCiudad,
   primeraVenta,
   clientesRecurrentes,
+  clientesRecurrentesDobleFor,
+  clientesRecurrentesSet,
+  comprasPorCliente,
+  frecuenciasPrecios,
+  comboRegaloDobleFor,
+  comboRegalo,
+  presupuestoExacto,
+  serieDiaria,
+  detalleMejorRacha,
+  mejorRacha,
+  mejorRachaFuerzaBruta,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
   ventasDelDia,
 } = require("./analitica");
 
@@ -145,3 +159,56 @@ assert.deepEqual(topProductosPorValor(ventas), [
   { producto: "Prensa francesa", valor: 190000 },
 ]);
 console.log("Pruebas aprobadas: arreglos paralelos, métodos, indicadores y ranking.");
+
+// Se comparan resultados sin exigir que las estructuras mantengan el mismo orden.
+for (const datos of [
+  [], [{ cliente: "A" }], [{ cliente: "A" }, { cliente: "B" }],
+  [{ cliente: "A" }, { cliente: "B" }, { cliente: "A" }, { cliente: "A" }],
+  ventas, generarVentasNo(1000),
+]) {
+  const inicial = clientesRecurrentesDobleFor(datos).sort();
+  assert.deepEqual(clientesRecurrentesSet(datos).sort(), inicial);
+  assert.deepEqual(comprasPorCliente(datos).clientesRecurrentes.sort(), inicial);
+}
+const frecuencia = comprasPorCliente(ventas);
+assert.equal(frecuencia.comprasPorCliente.get("C01"), 3);
+assert.equal(frecuencia.comprasPorCliente.get("C06"), 1);
+assert.equal(frecuencia.comprasPorCliente.size, 8);
+
+// El catálogo conserva los precios originales y no se modifica al ordenar.
+const copiaCatalogo = JSON.stringify(catalogo);
+for (const funcion of [comboRegaloDobleFor, comboRegalo, presupuestoExacto]) {
+  assert.deepEqual(funcion(catalogo, 87000).sort(), ["Origen Huila 500 g", "Origen Sierra 500 g"]);
+  assert.equal(funcion(catalogo, 10000), null);
+  assert.equal(funcion([], 87000), null);
+  assert.equal(funcion([{ producto: "A", precio: 5000 }], 10000), null);
+  const iguales = [{ producto: "A", precio: 5000 }, { producto: "B", precio: 5000 }];
+  assert.deepEqual(funcion(iguales, 10000).sort(), ["A", "B"]);
+}
+assert.equal(JSON.stringify(catalogo), copiaCatalogo);
+assert.equal(frecuenciasPrecios([{ precio: 5000 }, { precio: 5000 }]).get(5000), 2);
+
+const serie = serieDiaria(ventas, "2026-09-01", "2026-09-07");
+const diarios = serie.map(dia => dia.total);
+assert.deepEqual(diarios, [110000, 137000, 187000, 120000, 258000, 173000, 0]);
+assert.deepEqual(detalleMejorRacha(diarios, 3), { inicio: 2, fin: 4, total: 565000 });
+for (const [datos, k, esperado] of [
+  [diarios, 3, 565000], [diarios, 1, 258000], [diarios, 7, 985000],
+  [[], 1, null], [[1, 2], 3, null], [[1, 2], 0, null],
+  [[1, 2], -1, null], [[1, 2], 1.5, null],
+  [[-9, -2, -3], 2, -5], [[1, 1, 1], 2, 2],
+]) {
+  assert.equal(mejorRacha(datos, k), esperado);
+  assert.equal(mejorRachaFuerzaBruta(datos, k), esperado);
+}
+assert.deepEqual(detalleMejorRacha([1, 1, 1], 2), { inicio: 0, fin: 1, total: 2 });
+for (const datos of [ventas, [], generarVentasNo(10000)]) {
+  assert.equal(totalCiudadCadena(datos, " Bogotá "), totalCiudadUnaPasada(datos, " Bogotá "));
+}
+const contadorBruto = { operaciones: 0 };
+const contadorSet = { operaciones: 0 };
+clientesRecurrentesDobleFor(ventas, contadorBruto);
+clientesRecurrentesSet(ventas, contadorSet);
+assert.equal(contadorBruto.operaciones, 66);
+assert.equal(contadorSet.operaciones, 12);
+console.log("Pruebas aprobadas: Set, Map, frecuencias, complementos, dos punteros y ventanas.");

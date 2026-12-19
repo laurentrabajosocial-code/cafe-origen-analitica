@@ -113,7 +113,7 @@ function primeraVenta(ventas, contador) {
   return ventas[0];
 }
 
-function clientesRecurrentes(ventas, contador) {
+function clientesRecurrentesDobleFor(ventas, contador) {
   const recurrentes = [];
 
   for (let i = 0; i < ventas.length; i++) {
@@ -252,7 +252,161 @@ function totalCiudadUnaPasada(ventas, ciudad) {
   return ventasPorCiudad(ventas, ciudad);
 }
 
+
+// Una marca indica si el cliente ya apareció; la segunda evita duplicados.
+function clientesRecurrentesSet(ventas, contador) {
+  const vistos = new Set();
+  const recurrentes = new Set();
+  for (const { cliente } of ventas) {
+    registrarOperacion(contador);
+    if (vistos.has(cliente)) recurrentes.add(cliente);
+    else vistos.add(cliente);
+  }
+  return [...recurrentes];
+}
+
+// La tabla de frecuencias cuenta registros, incluso ventas de cero unidades.
+function comprasPorCliente(ventas, contador) {
+  const frecuencias = new Map();
+  for (const { cliente } of ventas) {
+    registrarOperacion(contador);
+    frecuencias.set(cliente, (frecuencias.get(cliente) || 0) + 1);
+  }
+  const recurrentes = [];
+  for (const [cliente, compras] of frecuencias) {
+    registrarOperacion(contador);
+    if (compras >= 2) recurrentes.push(cliente);
+  }
+  return { comprasPorCliente: frecuencias, clientesRecurrentes: recurrentes };
+}
+
+function clientesRecurrentes(ventas, contador) {
+  return clientesRecurrentesSet(ventas, contador);
+}
+
+function frecuenciasPrecios(catalogo) {
+  const frecuencias = new Map();
+  for (const { precio } of catalogo) {
+    frecuencias.set(precio, (frecuencias.get(precio) || 0) + 1);
+  }
+  return frecuencias;
+}
+
+// Fuerza bruta: cada par de artículos distintos se examina una vez.
+function comboRegaloDobleFor(catalogo, monto, contador) {
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      registrarOperacion(contador);
+      if (catalogo[i].precio + catalogo[j].precio === monto) {
+        return [catalogo[i].producto, catalogo[j].producto];
+      }
+    }
+  }
+  return null;
+}
+
+// Se consulta primero el complemento; así no se reutiliza el mismo artículo.
+function comboRegalo(catalogo, monto, contador) {
+  const porPrecio = new Map();
+  for (const articulo of catalogo) {
+    registrarOperacion(contador);
+    const faltante = monto - articulo.precio;
+    if (porPrecio.has(faltante)) {
+      return [porPrecio.get(faltante).producto, articulo.producto];
+    }
+    porPrecio.set(articulo.precio, articulo);
+  }
+  return null;
+}
+
+// Dos punteros: el catálogo se ordena en una copia, sin modificar la entrada.
+function presupuestoExacto(catalogo, monto, contador) {
+  const ordenado = [...catalogo].sort((a, b) => a.precio - b.precio);
+  let izquierda = 0;
+  let derecha = ordenado.length - 1;
+  while (izquierda < derecha) {
+    registrarOperacion(contador);
+    const suma = ordenado[izquierda].precio + ordenado[derecha].precio;
+    if (suma === monto) {
+      return [ordenado[izquierda].producto, ordenado[derecha].producto];
+    }
+    if (suma < monto) izquierda++;
+    else derecha--;
+  }
+  return null;
+}
+
+// Se incluyen días sin ventas con valor cero para conservar la continuidad.
+function serieDiaria(ventas, desde, hasta) {
+  const totales = new Map();
+  for (const venta of ventas) {
+    totales.set(venta.fecha, (totales.get(venta.fecha) || 0) + valorVenta(venta));
+  }
+  const resultado = [];
+  const dia = new Date(desde + "T00:00:00Z");
+  const fin = new Date(hasta + "T00:00:00Z");
+  while (dia <= fin) {
+    const fecha = dia.toISOString().slice(0, 10);
+    resultado.push({ fecha, total: totales.get(fecha) || 0 });
+    dia.setUTCDate(dia.getUTCDate() + 1);
+  }
+  return resultado;
+}
+
+function ventanaValida(datos, k) {
+  return Number.isInteger(k) && k > 0 && k <= datos.length;
+}
+
+function mejorRachaFuerzaBruta(totales, k, contador) {
+  if (!ventanaValida(totales, k)) return null;
+  let mejor = -Infinity;
+  for (let inicio = 0; inicio <= totales.length - k; inicio++) {
+    let suma = 0;
+    for (let j = inicio; j < inicio + k; j++) {
+      registrarOperacion(contador);
+      suma += totales[j];
+    }
+    if (suma > mejor) mejor = suma;
+  }
+  return mejor;
+}
+
+// Al desplazar la ventana, sale el día anterior y entra un día nuevo.
+function detalleMejorRacha(totales, k, contador) {
+  if (!ventanaValida(totales, k)) return null;
+  let suma = 0;
+  for (let i = 0; i < k; i++) {
+    registrarOperacion(contador);
+    suma += totales[i];
+  }
+  let mejor = { inicio: 0, fin: k - 1, total: suma };
+  for (let i = k; i < totales.length; i++) {
+    registrarOperacion(contador);
+    suma += totales[i] - totales[i - k];
+    if (suma > mejor.total) {
+      mejor = { inicio: i - k + 1, fin: i, total: suma };
+    }
+  }
+  return mejor;
+}
+
+function mejorRacha(totales, k, contador) {
+  const mejor = detalleMejorRacha(totales, k, contador);
+  return mejor === null ? null : mejor.total;
+}
+
 module.exports = {
+  clientesRecurrentesDobleFor,
+  clientesRecurrentesSet,
+  comprasPorCliente,
+  frecuenciasPrecios,
+  comboRegaloDobleFor,
+  comboRegalo,
+  presupuestoExacto,
+  serieDiaria,
+  mejorRachaFuerzaBruta,
+  detalleMejorRacha,
+  mejorRacha,
   totalCiudadCadena,
   totalCiudadUnaPasada,
   arreglosParalelos,

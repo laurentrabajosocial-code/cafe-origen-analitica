@@ -77,3 +77,54 @@ Si m ventas pertenecen a Bogotá, el primer map crea n elementos, filter crea m 
 - La normalización de las ciudades y los controles de arreglos vacíos evitan resultados incorrectos.
 
 La eficiencia de la versión final se contrasta en el apartado de comparación v1.0.
+
+# Comparación y lanzamiento v1.0
+
+## Optimización de clientes recurrentes
+
+Se conserva la implementación anterior en clientesRecurrentesDobleFor, mientras que clientesRecurrentes utiliza Set. comprasPorCliente emplea Map para calcular frecuencias y filtrar los clientes recurrentes. Se cuenta cada registro de venta, independientemente de su cantidad de unidades.
+
+| Estrategia | Tiempo | Espacio | Trabajo instrumentado |
+|---|---|---|---|
+| Doble ciclo e includes | O(n²) pares; O(n³) en el peor caso total | O(r) | Comparaciones de pares; no cuenta el interior de includes. |
+| Dos Set | O(n) esperado | O(u) | Una visita por venta. |
+| Map de frecuencias | O(n + u) = O(n) esperado | O(u) | n visitas y u frecuencias revisadas. |
+
+Se ejecutó node src/medir_recurrentes.js con cada estrategia aplicada a la misma muestra de cada tamaño. Los resultados se compararon ordenados, excluyendo el ordenamiento de la medición.
+
+| Ventas | Pares (doble ciclo) | Visitas (Set) | Visitas + frecuencias (Map) | Doble ciclo (ms) | Set (ms) | Map (ms) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1.000 | 499.500 | 1.000 | 1.322 | 6,338 | 0,452 | 0,668 |
+| 2.000 | 1.999.000 | 2.000 | 2.641 | 13,910 | 0,291 | 0,345 |
+| 4.000 | 7.998.000 | 4.000 | 5.256 | 47,278 | 0,407 | 0,388 |
+| 100.000 | No ejecutado | 100.000 | 131.678 | — | 19,580 | 44,696 |
+
+Para 4.000 ventas se pasa de 7.998.000 comparaciones a 4.000 visitas con Set. Se trata de unidades de trabajo distintas, no de un factor exacto de aceleración. Se obtienen los mismos clientes recurrentes y se evita ejecutar la fuerza bruta sobre 100.000 ventas. Ambas versiones con tablas procesaron 100.000 registros en menos de un segundo en esta ejecución; no se garantiza el mismo tiempo en otro equipo.
+
+## Otras estrategias de optimización
+
+En esta sección m es el tamaño del catálogo, d la cantidad de días y k la longitud de ventana.
+
+| Algoritmo | Tiempo | Espacio | Explicación |
+|---|---|---|---|
+| frecuenciasPrecios | O(m) esperado | O(m) | Agrupa los precios del catálogo. |
+| comboRegaloDobleFor | O(m²) | O(1) | Examina pares de artículos. |
+| comboRegalo | O(m) esperado | O(m) | Busca el precio faltante en un Map de artículos ya visitados. |
+| presupuestoExacto | O(m log m) típico con ordenamiento; O(m) recorrido posterior | O(m) | Ordena una copia y mueve dos índices desde los extremos. |
+| serieDiaria | O(n + d) esperado | O(n + d) | Agrupa por fecha y genera cada día del intervalo, incluso si su total es cero. |
+| mejorRachaFuerzaBruta | O((d-k+1)k), acotado por O(dk) | O(1) | Recalcula cada ventana de k días. |
+| detalleMejorRacha / mejorRacha | O(d) | O(1) | Calcula la primera suma y actualiza la ventana sin volver a sumar los k días. |
+
+Se ejecutó node src/medir_estrategias.js con catálogos sintéticos sin combinación posible y ventanas de tamaño k = d/2. Se comprueba la igualdad de resultados antes de registrar la comparación.
+
+| Tamaño | Combo por pares | Combo Map | Dos punteros* | Racha por fuerza bruta | Ventana deslizante |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 4.950 | 100 | 99 | 2.550 | 100 |
+| 1.000 | 499.500 | 1.000 | 999 | 250.500 | 1.000 |
+| 4.000 | 7.998.000 | 4.000 | 3.999 | 4.002.000 | 4.000 |
+
+*Se cuentan solamente desplazamientos/comparaciones de los punteros, no las comparaciones internas de sort. En este experimento el catálogo sintético ya está ordenado por precio, aunque la función siempre ordena una copia. La tabla de ventanas cuenta sumas en la fuerza bruta y visitas/actualizaciones en la optimizada.
+
+## Conclusión
+
+El motor mantiene los indicadores originales y agrega análisis de clientes, combinaciones y rachas. La memoria adicional de Set y Map se justifica por la reducción del trabajo. Las estrategias de dos punteros y ventana deslizante evitan examinar todas las combinaciones o recalcular todas las sumas. El archivo src/verificar.js comprueba las equivalencias, resultados de negocio y casos borde.

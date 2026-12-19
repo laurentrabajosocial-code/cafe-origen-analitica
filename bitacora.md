@@ -176,3 +176,38 @@ El algoritmo inicial de clientes recurrentes compara todos los pares de registro
 La cadena map/filter/map/reduce y el ciclo de una pasada producen el mismo total de Bogotá sobre la misma muestra. Se comprueba que la cadena crea arreglos adicionales. La complejidad temporal es lineal en ambos casos, pero la memoria auxiliar favorece el ciclo.
 
 Se identifica el uso de tablas de búsqueda como mejora prioritaria para clientes recurrentes.
+
+## Día 3: de la fuerza bruta a las estrategias optimizadas
+
+### Clientes recurrentes y tablas de búsqueda
+
+Se define como recurrente al cliente que aparece en dos o más registros. Se mantiene la versión original de doble ciclo para comparación y se incorpora una versión con Set de vistos y Set de recurrentes. Se añade un Map para contar las compras y obtener frecuencias.
+
+En la muestra se identifica a C01 (3 registros), C02 (2) y C03 (2). C06 aparece una vez, incluso cuando su venta tiene cero unidades. En una secuencia A, B, A, A, la salida contiene A una sola vez. Se verifica el arreglo vacío, un cliente, clientes sin repeticiones y una muestra generada de 1.000 registros.
+
+### Combos de regalo y frecuencias
+
+El catálogo se deriva de los cinco productos de la muestra original. Se busca una pareja de artículos diferentes por un monto exacto. La solución inicial compara pares; la optimizada consulta en un Map la diferencia entre el presupuesto y el precio actual. Por ejemplo, para 87.000 se busca el complemento de 42.000, que es 45.000. El resultado es Origen Huila 500 g y Origen Sierra 500 g.
+
+Se comprueba un presupuesto sin solución, el catálogo vacío, un único artículo y dos artículos distintos del mismo precio. No se reutiliza una posición del catálogo para completar ella sola el presupuesto. La tabla de frecuencias registra cuántos artículos tienen cada precio.
+
+### Presupuesto exacto con dos punteros
+
+Se ordena una copia del catálogo de menor a mayor precio. El puntero izquierdo comienza en el precio mínimo y el derecho en el máximo. Si la suma supera el presupuesto, se mueve el derecho; si es menor, se mueve el izquierdo. Para 87.000, la secuencia de sumas es 146.000, 121.000, 71.000 y 87.000. Al coincidir se devuelve la pareja; si los punteros se cruzan, no existe solución. El catálogo original se mantiene intacto.
+
+### Mejor racha con ventana deslizante
+
+La serie diaria conserva el orden de fechas y asigna cero a fechas sin ventas. Con k = 3 se calcula la primera ventana y luego se actualiza retirando el primer valor anterior y sumando el nuevo día.
+
+| Ventana | Total (COP) |
+|---|---:|
+| 1 al 3 de septiembre | 434.000 |
+| 2 al 4 de septiembre | 444.000 |
+| 3 al 5 de septiembre | 565.000 |
+| 4 al 6 de septiembre | 551.000 |
+
+La mejor racha corresponde al 3, 4 y 5 de septiembre por 565.000. Se verifica que la fuerza bruta y la ventana devuelvan el mismo resultado. Las entradas con k = 0, k negativo, no entero, mayor que la longitud o arreglo vacío devuelven null. En empate se conserva la primera ventana.
+
+### Lanzamiento v1.0
+
+Se ejecutan el reporte inicial, el reporte final, las pruebas y las mediciones. La versión final conserva los resultados de v0.1, reporta los clientes recurrentes, la pareja de 87.000 y la mejor racha de 565.000. RENDIMIENTO.md contiene las operaciones, las mediciones reales, las proyecciones distinguidas de los tiempos observados y las justificaciones de complejidad.
