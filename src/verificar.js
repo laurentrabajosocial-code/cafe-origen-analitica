@@ -1,6 +1,78 @@
 const assert = require("node:assert/strict");
 const ventas = require("./datos");
-const { totalPorCiudad, ventasDelDia } = require("./analitica");
+const { generarVentasNo } = require("./generador");
+const {
+  totalVendido,
+  ventaMayor,
+  totalPorCiudad,
+  primeraVenta,
+  ventasDelDia,
+} = require("./analitica");
+
+const muestraGenerada = generarVentasNo(100);
+assert.equal(muestraGenerada.length, 100);
+const preciosPorProducto = {
+  "Origen Huila 500 g": 42000,
+  "Origen Nariño 250 g": 26000,
+  "Origen Sierra 500 g": 45000,
+  "Prensa francesa": 95000,
+  "Molino manual": 120000,
+};
+const ciudadesPermitidas = ["Medellín", "Bogotá", "Cali", "Pereira"];
+const fechasPermitidas = [
+  "2026-09-01",
+  "2026-09-02",
+  "2026-09-03",
+  "2026-09-04",
+  "2026-09-05",
+  "2026-09-06",
+];
+const clientesGenerados = new Set();
+
+for (const venta of muestraGenerada) {
+  assert.deepEqual(Object.keys(venta).sort(), [
+    "cantidad",
+    "ciudad",
+    "cliente",
+    "fecha",
+    "id",
+    "precio",
+    "producto",
+  ]);
+  assert.equal(Number.isInteger(venta.id), true);
+  assert.equal(venta.id >= 1 && venta.id <= 100, true);
+  assert.equal(typeof venta.fecha, "string");
+  assert.equal(typeof venta.cliente, "string");
+  assert.equal(typeof venta.producto, "string");
+  assert.equal(typeof venta.ciudad, "string");
+  assert.equal(Number.isInteger(venta.precio), true);
+  assert.equal(venta.cantidad >= 1 && venta.cantidad <= 5, true);
+  assert.equal(Number.isInteger(venta.cantidad), true);
+  assert.equal(Object.prototype.hasOwnProperty.call(preciosPorProducto, venta.producto), true);
+  assert.equal(venta.precio, preciosPorProducto[venta.producto]);
+  assert.equal(ciudadesPermitidas.includes(venta.ciudad), true);
+  assert.equal(fechasPermitidas.includes(venta.fecha), true);
+  assert.equal(venta.cliente.startsWith("C"), true);
+  const numeroCliente = Number(venta.cliente.slice(1));
+  assert.equal(numeroCliente >= 1 && numeroCliente <= Math.floor(100 / 3), true);
+  clientesGenerados.add(venta.cliente);
+}
+assert.equal(clientesGenerados.size <= Math.floor(100 / 3), true);
+assert.deepEqual(generarVentasNo(0), []);
+assert.throws(() => generarVentasNo(-1), RangeError);
+
+const contadorTotal = { operaciones: 0 };
+const contadorMayor = { operaciones: 0 };
+const contadorCiudad = { operaciones: 0 };
+const contadorPrimera = { operaciones: 0 };
+totalVendido(muestraGenerada, contadorTotal);
+ventaMayor(muestraGenerada, contadorMayor);
+totalPorCiudad(muestraGenerada, contadorCiudad);
+primeraVenta(muestraGenerada, contadorPrimera);
+assert.equal(contadorTotal.operaciones, 100);
+assert.equal(contadorMayor.operaciones, 199);
+assert.equal(contadorCiudad.operaciones, 200);
+assert.equal(contadorPrimera.operaciones, 2);
 
 const ciudades = totalPorCiudad(ventas);
 const nombresCiudades = Object.keys(ciudades);
@@ -35,4 +107,4 @@ assert.deepEqual(diaSinVentas, {
 });
 assert.equal(Number.isNaN(diaSinVentas.ticketPromedio), false);
 
-console.log("Pruebas v0.1 aprobadas: agrupación de ciudades y resumen diario sin NaN.");
+console.log("Pruebas aprobadas: generador, contadores y errores de agrupación/ticket.");

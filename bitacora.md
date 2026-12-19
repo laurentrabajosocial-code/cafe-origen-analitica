@@ -128,3 +128,36 @@ Las funciones que reciben arreglos se prueban con la muestra completa, una venta
 - **Prueba realizada:** `node src/verificar.js` comprueba que el día devuelve cero ventas, cero total, cero unidades y ticket promedio 0; también comprueba que el ticket no sea `NaN`.
 - **Causa:** dividir el total 0 entre un contador de ventas válidas igual a 0 produce `NaN`.
 - **Corrección:** `ventasDelDia` devuelve ticket promedio 0 cuando el contador de ventas válidas es cero. El reporte además indica claramente que no hubo ventas registradas para esa fecha.
+
+## Predicción antes de medir operaciones
+
+Se cuenta una operación por cada elemento visitado y una operación adicional por cada comparación registrada en el contador.
+
+| Función | Predicción | Si `n` se multiplica por 10 | Complejidad esperada |
+|---|---|---:|---|
+| `totalVendido` | Una visita por venta: `n` operaciones. | 10 veces más. | `O(n)` |
+| `ventaMayor` | `n` visitas y `n - 1` comparaciones: `2n - 1`. | Aproximadamente 10 veces más. | `O(n)` |
+| `totalPorCiudad` | Una visita y una comprobación de grupo por venta: `2n`. | 10 veces más. | `O(n)` |
+| `primeraVenta` | Una comprobación de vacío y un acceso al primer registro: 2 operaciones para `n > 0`. | No aumenta. | `O(1)` |
+
+## Resultados de medición
+
+`node src/medir.js` generó un historial para cada tamaño y contó visitas y comparaciones. Aunque los datos se eligen al azar, el número de operaciones de estas implementaciones depende de `n` y se mantiene igual entre ejecuciones.
+
+| `n` | `totalVendido` | `ventaMayor` | `totalPorCiudad` | `primeraVenta` |
+|---:|---:|---:|---:|---:|
+| 100 | 100 | 199 | 200 | 2 |
+| 1.000 | 1.000 | 1.999 | 2.000 | 2 |
+| 10.000 | 10.000 | 19.999 | 20.000 | 2 |
+| 100.000 | 100.000 | 199.999 | 200.000 | 2 |
+
+Al multiplicar `n` por 10, `totalVendido` y `totalPorCiudad` multiplican sus operaciones exactamente por 10. `ventaMayor` crece de 199 a 1.999, de 1.999 a 19.999 y de 19.999 a 199.999; el factor se acerca a 10 porque su fórmula es `2n - 1`. `primeraVenta` se mantiene en 2 operaciones.
+
+## Clasificación Big O
+
+- **`totalVendido`: `O(n)`.** El código visita cada venta una sola vez; la tabla muestra `n` operaciones.
+- **`ventaMayor`: `O(n)`.** Hace `n` visitas y `n - 1` comparaciones con el máximo actual, para `2n - 1` operaciones. No compara cada venta con todas las demás.
+- **`totalPorCiudad`: `O(n)`.** Hace una visita y una comprobación de grupo por venta, para `2n` operaciones.
+- **`primeraVenta`: `O(1)`.** Solo comprueba si el arreglo está vacío y accede al primer registro; el conteo se mantiene en 2 aunque `n` llegue a 100.000.
+
+Las mediciones coinciden con la predicción: tres funciones crecen linealmente y la lectura de la primera venta permanece constante. Ninguna de estas implementaciones usa ciclos anidados, por lo que su trabajo no crece como `O(n²)`.

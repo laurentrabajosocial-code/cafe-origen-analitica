@@ -16,6 +16,12 @@ Para comprobar las correcciones de agrupación por ciudad y el resumen de días 
 node src/verificar.js
 ```
 
+Para comparar el crecimiento de las operaciones con historiales generados:
+
+```bash
+node src/medir.js
+```
+
 ## Qué preguntas responde
 
 - ¿Cuánto se vendió y cuántas unidades salieron?
@@ -23,3 +29,4 @@ node src/verificar.js
 - ¿Cuánto se vendió en cada ciudad y cuántas unidades se vendieron por producto?
 - ¿Cuáles fueron los tres productos con mayor valor vendido?
 - ¿Qué resumen corresponde a un día con ventas o a uno sin ventas?
+- ¿Cómo crece el trabajo de las funciones cuando aumenta el número de ventas?

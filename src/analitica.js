@@ -2,10 +2,17 @@ function valorVenta(venta) {
   return venta.cantidad * venta.precio;
 }
 
-function totalVendido(ventas) {
+function registrarOperacion(contador) {
+  if (contador) {
+    contador.operaciones++;
+  }
+}
+
+function totalVendido(ventas, contador) {
   let total = 0;
 
   for (const venta of ventas) {
+    registrarOperacion(contador);
     total += valorVenta(venta);
   }
 
@@ -22,12 +29,19 @@ function unidadesVendidas(ventas) {
   return unidades;
 }
 
-function ventaMayor(ventas) {
-  if (ventas.length === 0) return null;
-
-  let mayor = ventas[0];
+function ventaMayor(ventas, contador) {
+  let mayor = null;
+  let primera = true;
 
   for (const venta of ventas) {
+    registrarOperacion(contador);
+    if (primera) {
+      mayor = venta;
+      primera = false;
+      continue;
+    }
+
+    registrarOperacion(contador);
     if (valorVenta(venta) > valorVenta(mayor)) {
       mayor = venta;
     }
@@ -75,11 +89,13 @@ function mostrarCiudad(ciudad) {
   return nombre.charAt(0).toUpperCase() + nombre.slice(1);
 }
 
-function totalPorCiudad(ventas) {
+function totalPorCiudad(ventas, contador) {
   const totales = {};
 
   for (const venta of ventas) {
+    registrarOperacion(contador);
     const ciudad = mostrarCiudad(venta.ciudad);
+    registrarOperacion(contador);
     const totalActual = Object.prototype.hasOwnProperty.call(totales, ciudad)
       ? totales[ciudad]
       : 0;
@@ -87,6 +103,14 @@ function totalPorCiudad(ventas) {
   }
 
   return totales;
+}
+
+function primeraVenta(ventas, contador) {
+  registrarOperacion(contador);
+  if (ventas.length === 0) return null;
+
+  registrarOperacion(contador);
+  return ventas[0];
 }
 
 function unidadesPorProducto(ventas) {
@@ -167,6 +191,7 @@ module.exports = {
   ticketPromedio,
   ventasPorCiudad,
   totalPorCiudad,
+  primeraVenta,
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
