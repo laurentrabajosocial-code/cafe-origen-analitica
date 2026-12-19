@@ -3,6 +3,16 @@ const ventas = require("./datos");
 const { generarVentasNo } = require("./generador");
 const {
   totalVendido,
+  totalVendidoM,
+  unidadesVendidas,
+  unidadesVendidasM,
+  ventasPorCiudad,
+  ventasPorCiudadM,
+  ticketPromedio,
+  arreglosParalelos,
+  totalArreglosParalelos,
+  unidadesPorProducto,
+  topProductosPorValor,
   ventaMayor,
   totalPorCiudad,
   primeraVenta,
@@ -110,3 +120,28 @@ assert.deepEqual(diaSinVentas, {
 assert.equal(Number.isNaN(diaSinVentas.ticketPromedio), false);
 
 console.log("Pruebas aprobadas: generador, contadores y errores de agrupación/ticket.");
+
+for (const datos of [ventas, [ventas[0]], []]) {
+  const { cantidades, precios } = arreglosParalelos(datos);
+  assert.equal(totalArreglosParalelos(cantidades, precios), totalVendido(datos));
+  assert.equal(totalVendidoM(datos), totalVendido(datos));
+  assert.equal(unidadesVendidasM(datos), unidadesVendidas(datos));
+  assert.equal(ventasPorCiudadM(datos, " Medellín "), ventasPorCiudad(datos, " Medellín "));
+}
+assert.throws(() => totalArreglosParalelos([1], []), RangeError);
+assert.equal(totalVendido(ventas), 985000);
+assert.equal(unidadesVendidas(ventas), 21);
+assert.equal(ventaMayor(ventas).id, 10);
+assert.equal(ticketPromedio(ventas), 985000 / 11);
+assert.equal(ventasPorCiudad(ventas, "medellín "), 356000);
+assert.equal(ticketPromedio([]), 0);
+assert.equal(ticketPromedio([ventas[7]]), 0);
+assert.equal(ventaMayor([]), null);
+assert.deepEqual(unidadesPorProducto([]), {});
+assert.deepEqual(topProductosPorValor([]), []);
+assert.deepEqual(topProductosPorValor(ventas), [
+  { producto: "Origen Huila 500 g", valor: 294000 },
+  { producto: "Origen Sierra 500 g", valor: 225000 },
+  { producto: "Prensa francesa", valor: 190000 },
+]);
+console.log("Pruebas aprobadas: arreglos paralelos, métodos, indicadores y ranking.");

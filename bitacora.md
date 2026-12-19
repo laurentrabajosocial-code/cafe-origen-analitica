@@ -15,10 +15,10 @@
 ## Casos borde detectados
 
 - En la venta 5 la ciudad aparece como `"medellín "`: está en minúsculas y tiene un espacio al final. El dato se conserva así en la tabla; al comparar o agrupar ciudades, se quitan los espacios sobrantes y se ignoran las mayúsculas.
-- La venta 8 tiene `cantidad: 0`. La conservaré, pero cuenta como cero unidades y su valor también será cero.
-- Los clientes `C01`, `C02` y `C03` aparecen varias veces. Para mí son compras distintas del mismo cliente, así que no voy a borrar esos registros.
+- La venta 8 tiene `cantidad: 0`. El registro se conserva, pero cuenta como cero unidades y su valor también será cero.
+- Los clientes `C01`, `C02` y `C03` aparecen varias veces. Se consideran compras distintas del mismo cliente, por lo que no se eliminan esos registros.
 
-Dejé las 12 ventas en `src/datos.js` tal como las recibí. Si necesito normalizar algún dato, lo haré al calcular los resultados y no cambiaré la tabla original.
+Las 12 ventas de `src/datos.js` se conservan tal como se recibieron. La normalización se realiza durante los cálculos, sin modificar la tabla original.
 
 ## Plan de indicadores con ciclos
 
@@ -161,3 +161,10 @@ Al multiplicar `n` por 10, `totalVendido` y `totalPorCiudad` multiplican sus ope
 - **`primeraVenta`: `O(1)`.** Solo comprueba si el arreglo está vacío y accede al primer registro; el conteo se mantiene en 2 aunque `n` llegue a 100.000.
 
 Las mediciones coinciden con la predicción: tres funciones crecen linealmente y la lectura de la primera venta permanece constante. Ninguna de estas implementaciones usa ciclos anidados, por lo que su trabajo no crece como `O(n²)`.
+
+
+## Arreglos paralelos y métodos de arreglo (Día 1)
+
+Se separan las cantidades y los precios en dos arreglos paralelos. El índice de cada elemento mantiene la relación con su venta original. Para los tres primeros registros se obtienen cantidades [2, 1, 1] y precios [42000, 26000, 95000]; los productos de estas posiciones suman 205.000. Para las 12 ventas, la suma es 985.000.
+
+Las funciones con sufijo M utilizan map, filter y reduce. Se verifica que generen los mismos resultados que las versiones con ciclos en la muestra completa, una venta y el arreglo vacío. Se mantiene el reporte inicial en src/reporte_v01.js.

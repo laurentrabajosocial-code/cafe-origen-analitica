@@ -200,7 +200,49 @@ function ventasDelDia(ventas, fecha) {
   };
 }
 
+
+// Las cantidades y precios conservan el mismo índice de cada venta.
+function arreglosParalelos(ventas) {
+  return {
+    cantidades: ventas.map(venta => venta.cantidad),
+    precios: ventas.map(venta => venta.precio),
+  };
+}
+
+function totalArreglosParalelos(cantidades, precios) {
+  if (cantidades.length !== precios.length) {
+    throw new RangeError("Los arreglos deben tener la misma longitud.");
+  }
+  let total = 0;
+  for (let i = 0; i < cantidades.length; i++) {
+    total += cantidades[i] * precios[i];
+  }
+  return total;
+}
+
+// Estas versiones permiten comparar ciclos y métodos de arreglos.
+function totalVendidoM(ventas) {
+  return ventas.map(valorVenta).reduce((total, valor) => total + valor, 0);
+}
+
+function unidadesVendidasM(ventas) {
+  return ventas.map(venta => venta.cantidad).reduce((total, cantidad) => total + cantidad, 0);
+}
+
+function ventasPorCiudadM(ventas, ciudad) {
+  const buscada = normalizarCiudad(ciudad);
+  return ventas
+    .filter(venta => normalizarCiudad(venta.ciudad) === buscada)
+    .map(valorVenta)
+    .reduce((total, valor) => total + valor, 0);
+}
+
 module.exports = {
+  arreglosParalelos,
+  totalArreglosParalelos,
+  totalVendidoM,
+  unidadesVendidasM,
+  ventasPorCiudadM,
   valorVenta,
   totalVendido,
   unidadesVendidas,
