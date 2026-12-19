@@ -14,7 +14,7 @@
 
 ## Casos borde detectados
 
-- En la venta 5 la ciudad aparece como `"medellín "`: está en minúsculas y tiene un espacio al final.  dejar el dato así en la tabla. Cuando compare o agrupe ciudades, quitaré los espacios y no tendré en cuenta las mayúsculas.
+- En la venta 5 la ciudad aparece como `"medellín "`: está en minúsculas y tiene un espacio al final. El dato se conserva así en la tabla; al comparar o agrupar ciudades, se quitan los espacios sobrantes y se ignoran las mayúsculas.
 - La venta 8 tiene `cantidad: 0`. La conservaré, pero cuenta como cero unidades y su valor también será cero.
 - Los clientes `C01`, `C02` y `C03` aparecen varias veces. Para mí son compras distintas del mismo cliente, así que no voy a borrar esos registros.
 
@@ -108,3 +108,23 @@ Las funciones que reciben arreglos se prueban con la muestra completa, una venta
 | `ventaMayor` | venta 10 (168.000) | venta 1 (registro completo) | `null` |
 | `ticketPromedio` | 89.545,45 aprox. | 84.000 | 0 |
 | `ventasPorCiudad(..., "Medellín")` | 356.000 | 84.000 | 0 |
+
+## Errores reportados y depuración v0.1
+
+### Bogotá aparece dos veces
+
+- **Síntoma:** Bogotá aparecía en dos grupos del reporte preliminar.
+- **Entrada que lo produce:** dos registros de prueba con las ciudades `"Bogotá"` y `" bogotá "`.
+- **Hipótesis:** la agrupación usaba el texto original de `ciudad` como clave, sin normalizarlo.
+- **Prueba realizada:** `node src/verificar.js` agrupa ambos registros en una sola clave, `Bogotá`, con un total de 30.000. También comprueba que las ventas reales tengan un solo grupo Bogotá y sumen 276.000.
+- **Causa:** los espacios sobrantes y las diferencias entre mayúsculas y minúsculas hacen que los textos sin normalizar sean claves distintas.
+- **Corrección:** `totalPorCiudad` compara las ciudades normalizadas con `trim().toLowerCase()` y muestra el nombre con formato consistente.
+
+### Ticket promedio `NaN` en un día sin ventas
+
+- **Síntoma:** el ticket promedio mostraba `NaN` al consultar una fecha sin ventas.
+- **Entrada que lo produce:** `ventasDelDia(ventas, "2026-09-07")`, fecha que no tiene registros.
+- **Hipótesis:** el cálculo dividía el total entre cero ventas válidas.
+- **Prueba realizada:** `node src/verificar.js` comprueba que el día devuelve cero ventas, cero total, cero unidades y ticket promedio 0; también comprueba que el ticket no sea `NaN`.
+- **Causa:** dividir el total 0 entre un contador de ventas válidas igual a 0 produce `NaN`.
+- **Corrección:** `ventasDelDia` devuelve ticket promedio 0 cuando el contador de ventas válidas es cero. El reporte además indica claramente que no hubo ventas registradas para esa fecha.

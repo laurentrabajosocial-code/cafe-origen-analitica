@@ -1,18 +1,25 @@
-# Café Origen: analítica de ventas
+# Café Origen: motor analítico de ventas
 
-Proyecto inicial en Node.js para explorar y analizar 12 registros de ventas. Los datos se conservan tal como fueron recibidos; las decisiones sobre casos borde están documentadas en [`bitacora.md`](./bitacora.md).
+Proyecto en Node.js que procesa los registros de ventas de Café Origen y genera un informe de negocio en la consola. Los datos originales se conservan en `src/datos.js`; las decisiones de análisis y depuración están en [`bitacora.md`](./bitacora.md).
 
-## Estructura
+## Cómo ejecutarlo
 
-- `src/datos.js`: arreglo de ventas exportado con CommonJS.
-- `src/explorar.js`: muestra el tamaño, registros seleccionados y la tabla completa.
-- `src/analitica.js`: funciones para calcular el valor de una venta y el total vendido.
-- `bitacora.md`: diccionario de datos y decisiones de calidad.
-
-## Ejecución
-
-Requiere Node.js. Desde la raíz del proyecto:
+Se requiere Node.js. Desde la carpeta del proyecto, ejecutar:
 
 ```bash
-node src/explorar.js
+node src/reporte.js
 ```
+
+Para comprobar las correcciones de agrupación por ciudad y el resumen de días sin ventas:
+
+```bash
+node src/verificar.js
+```
+
+## Qué preguntas responde
+
+- ¿Cuánto se vendió y cuántas unidades salieron?
+- ¿Cuál fue la venta más grande y cuál fue el ticket promedio?
+- ¿Cuánto se vendió en cada ciudad y cuántas unidades se vendieron por producto?
+- ¿Cuáles fueron los tres productos con mayor valor vendido?
+- ¿Qué resumen corresponde a un día con ventas o a uno sin ventas?
