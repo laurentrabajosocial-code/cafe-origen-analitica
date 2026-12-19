@@ -6,6 +6,7 @@ const {
   ventaMayor,
   totalPorCiudad,
   primeraVenta,
+  clientesRecurrentes,
   ventasDelDia,
 } = require("./analitica");
 
@@ -79,6 +80,7 @@ const nombresCiudades = Object.keys(ciudades);
 assert.equal(nombresCiudades.length, 4);
 assert.equal(nombresCiudades.includes("Bogotá"), true);
 assert.equal(ciudades.Bogotá, 276000);
+assert.deepEqual(clientesRecurrentes(ventas), ["C01", "C02", "C03"]);
 
 const ventasBogotaConFormatoVariado = [
   { ciudad: "Bogotá", cantidad: 1, precio: 10000 },
