@@ -113,11 +113,12 @@ function primeraVenta(ventas, contador) {
   return ventas[0];
 }
 
-function clientesRecurrentes(ventas) {
+function clientesRecurrentes(ventas, contador) {
   const recurrentes = [];
 
   for (let i = 0; i < ventas.length; i++) {
     for (let j = i + 1; j < ventas.length; j++) {
+      registrarOperacion(contador);
       if (
         ventas[i].cliente === ventas[j].cliente &&
         !recurrentes.includes(ventas[i].cliente)
@@ -237,7 +238,23 @@ function ventasPorCiudadM(ventas, ciudad) {
     .reduce((total, valor) => total + valor, 0);
 }
 
+// La cadena construye tres arreglos antes de sumar.
+function totalCiudadCadena(ventas, ciudad) {
+  const buscada = normalizarCiudad(ciudad);
+  return ventas
+    .map(venta => ({ ciudad: normalizarCiudad(venta.ciudad), valor: valorVenta(venta) }))
+    .filter(registro => registro.ciudad === buscada)
+    .map(registro => registro.valor)
+    .reduce((total, valor) => total + valor, 0);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+  return ventasPorCiudad(ventas, ciudad);
+}
+
 module.exports = {
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
   arreglosParalelos,
   totalArreglosParalelos,
   totalVendidoM,

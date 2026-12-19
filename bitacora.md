@@ -168,3 +168,11 @@ Las mediciones coinciden con la predicción: tres funciones crecen linealmente y
 Se separan las cantidades y los precios en dos arreglos paralelos. El índice de cada elemento mantiene la relación con su venta original. Para los tres primeros registros se obtienen cantidades [2, 1, 1] y precios [42000, 26000, 95000]; los productos de estas posiciones suman 205.000. Para las 12 ventas, la suma es 985.000.
 
 Las funciones con sufijo M utilizan map, filter y reduce. Se verifica que generen los mismos resultados que las versiones con ciclos en la muestra completa, una venta y el arreglo vacío. Se mantiene el reporte inicial en src/reporte_v01.js.
+
+## Día 2: el reporte que se volvió lento
+
+El algoritmo inicial de clientes recurrentes compara todos los pares de registros. Para cinco ventas realiza diez comparaciones. El contador registra 499.500 pares con 1.000 ventas, 1.999.000 con 2.000 y 7.998.000 con 4.000. Las mediciones, proyecciones y el análisis de espacio se detallan en RENDIMIENTO.md.
+
+La cadena map/filter/map/reduce y el ciclo de una pasada producen el mismo total de Bogotá sobre la misma muestra. Se comprueba que la cadena crea arreglos adicionales. La complejidad temporal es lineal en ambos casos, pero la memoria auxiliar favorece el ciclo.
+
+Se identifica el uso de tablas de búsqueda como mejora prioritaria para clientes recurrentes.
