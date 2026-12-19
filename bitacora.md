@@ -1,21 +1,21 @@
-# Bitácora
+# Bitácora de análisis
 
 ## Diccionario de datos
 
 | Propiedad | Tipo | Significado |
 |---|---|---|
-| `id` | número | Identificador único de la venta. |
-| `fecha` | texto | Fecha en que se registró la venta, con formato `AAAA-MM-DD`. |
-| `cliente` | texto | Código que identifica al cliente. |
-| `producto` | texto | Nombre y presentación del producto vendido. |
-| `ciudad` | texto | Ciudad asociada a la venta. |
-| `cantidad` | número | Unidades vendidas en el registro. |
-| `precio` | número | Precio por unidad. |
+| `id` | número | Identifica cada venta. |
+| `fecha` | texto | Día en que se hizo la venta (`AAAA-MM-DD`). |
+| `cliente` | texto | Código del cliente. |
+| `producto` | texto | Nombre y presentación del producto. |
+| `ciudad` | texto | Ciudad donde se registró la venta. |
+| `cantidad` | número | Cantidad de unidades de esa venta. |
+| `precio` | número | Precio de una unidad del producto. |
 
 ## Casos borde detectados
 
-- **Ciudad con formato inconsistente:** la venta 5 tiene `"medellín "` en vez de `"Medellín"` (minúsculas y espacio final). Conservaré el valor original en `ventas`; para agrupar o comparar ciudades, quitaré espacios y normalizaré mayúsculas/minúsculas.
-- **Cantidad igual a cero:** la venta 8 tiene `cantidad: 0`. La mantendré sin modificar y su valor de venta será cero; no la contaré como unidades vendidas.
-- **Clientes repetidos:** `C01`, `C02` y `C03` aparecen en más de un registro. Los trataré como compras distintas del mismo cliente, no como duplicados que deban eliminarse.
+- En la venta 5 la ciudad aparece como `"medellín "`: está en minúsculas y tiene un espacio al final.  dejar el dato así en la tabla. Cuando compare o agrupe ciudades, quitaré los espacios y no tendré en cuenta las mayúsculas.
+- La venta 8 tiene `cantidad: 0`. La conservaré, pero cuenta como cero unidades y su valor también será cero.
+- Los clientes `C01`, `C02` y `C03` aparecen varias veces. Para mí son compras distintas del mismo cliente, así que no voy a borrar esos registros.
 
-La tabla de `src/datos.js` conserva los doce registros y sus valores tal como fueron recibidos. Las decisiones de normalización se aplicarán en los cálculos, no sobre los datos de entrada.
+Dejé las 12 ventas en `src/datos.js` tal como las recibí. Si necesito normalizar algún dato, lo haré al calcular los resultados y no cambiaré la tabla original.
